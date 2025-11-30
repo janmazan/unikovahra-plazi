@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Úniková hra – PLAZI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* ====== ZÁKLADNÍ STYL ====== */
+        :root {
+            --bg: #0b1020;
+            --bg-card: #151b30;
+            --bg-card-light: #1d2540;
+            --accent: #28c76f;
+            --accent-soft: rgba(40, 199, 111, 0.15);
+            --accent-2: #00c2ff;
+            --danger: #ff4d4d;
+            --text: #f2f4ff;
+            --muted: #b4b9d6;
+            --border: #252c48;
+            --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.45);
+            --radius-lg: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #263567 0, #060815 55%);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 16px 16px 40px;
+        }
+
+        header {
+            text-align: center;
+            padding: 16px 0 8px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.1rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--accent-2);
+            margin-bottom: 4px;
+        }
+
+        /* ====== KARTY / SEKCE ====== */
+
+        .card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95));
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-soft);
+            padding: 16px 18px;
+            margin: 14px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.6;
+            background:
+                    radial-gradient(circle at 0 0, rgba(0, 194, 255, 0.24), transparent 50%),
+                    radial-gradient(circle at 100% 100%, rgba(40, 199, 111, 0.2), transparent 55%);
+            pointer-events: none;
+        }
+
+        .card-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card h2, .card h3 {
+            margin-top: 0;
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h2 span.index {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .highlight {
+            color: var(--accent-2);
+            font-weight: 600;
+        }
+
+        /* ====== TLAČÍTKA ====== */
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #69f5a5);
+            color: #041012;
+            box-shadow: 0 6px 18px rgba(40, 199, 111, 0.45);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(40, 199, 111, 0.55);
+        }
+
+        .btn-secondary {
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(37, 46, 78, 0.95);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn span.icon {
+            font-size: 1.1rem;
+        }
+
+        /* ====== ÚVOD ====== */
+
+        #intro {
+            margin-top: 10px;
+        }
+
+        #intro ul {
+            padding-left: 18px;
+            margin-top: 6px;
+        }
+
+        #intro li {
+            margin-bottom: 2px;
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.5fr);
+            gap: 14px;
+        }
+
+        .intro-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--accent-2);
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 255, 0.35);
+            margin-bottom: 6px;
+        }
+
+        .intro-badge span.icon {
+            font-size: 1rem;
+        }
+
+        .intro-list {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .key-word {
+            font-family: "Courier New", monospace;
+            background: rgba(15, 23, 42, 0.7);
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px dashed rgba(156, 163, 255, 0.7);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .key-word span {
+            color: var(--accent);
+            letter-spacing: 0.14em;
+        }
+
+        /* ====== STAV HRY / POSTUP ====== */
+
+        #statusBar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            margin: 10px 0 4px;
+            backdrop-filter: blur(14px);
+        }
+
+        #statusBar .card {
+            margin: 0;
+            padding: 8px 12px;
+        }
+
+        .status-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .progress-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 170px;
+            max-width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 255, 0.5);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--accent-2), var(--accent));
+            transition: width 0.25s ease;
+        }
+
+        .clue-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.9rem;
+        }
+
+        .clue-label {
+            color: var(--muted);
+        }
+
+        .clue-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            min-height: 26px;
+        }
+
+        .clue-box {
+            min-width: 22px;
+            height: 22px;
+            padding: 0 4px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(129, 140, 248, 0.7);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+        }
+
+        .clue-hint {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* ====== ÚKOLY ====== */
+
+        #tasksWrapper {
+            display: none;
+        }
+
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.7fr) minmax(0, 2.6fr);
+            gap: 14px;
+        }
+
+        .tasks-nav {
+            position: sticky;
+            top: 66px;
+            align-self: flex-start;
+            font-size: 0.9rem;
+        }
+
+        .tasks-nav h3 {
+            margin: 0 0 6px;
+            font-size: 0.95rem;
+        }
+
+        .tasks-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .task-nav-btn {
+            border-radius: 999px;
+            border: 1px solid transparent;
+            padding: 6px 10px;
+            font-size: 0.86rem;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--muted);
+            transition: background 0.12s ease, border 0.12s ease, transform 0.08s ease;
+        }
+
+        .task-nav-btn span.index {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 255, 0.7);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--accent-2);
+        }
+
+        .task-nav-btn.active {
+            border-color: rgba(56, 189, 248, 0.8);
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(15, 23, 42, 0.9));
+            color: #e5e7ff;
+        }
+
+        .task-nav-btn.done {
+            border-color: rgba(34, 197, 94, 0.8);
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.15), rgba(15, 23, 42, 0.9));
+            color: #dcfce7;
+        }
+
+        .task-nav-btn.done span.index {
+            border-color: rgba(34, 197, 94, 0.9);
+            background: rgba(22, 163, 74, 0.3);
+            color: #bbf7d0;
+        }
+
+        .tasks-main {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .task-card {
+            scroll-margin-top: 80px;
+            border-left: 3px solid transparent;
+        }
+
+        .task-card.active {
+            border-left-color: rgba(56, 189, 248, 0.9);
+        }
+
+        .task-body {
+            font-size: 0.95rem;
+        }
+
+        .task-options {
+            margin: 6px 0;
+            display: grid;
+            gap: 4px;
+        }
+
+        .task-options label {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(31, 41, 76, 0.9);
+            border-radius: 11px;
+            padding: 6px 8px;
+            cursor: pointer;
+            transition: border 0.12s ease, background 0.12s ease;
+        }
+
+        .task-options input[type="radio"],
+        .task-options input[type="checkbox"] {
+            margin-top: 3px;
+        }
+
+        .task-options label:hover {
+            border-color: rgba(56, 189, 248, 0.7);
+        }
+
+        .task-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .feedback {
+            font-size: 0.85rem;
+        }
+
+        .feedback.ok {
+            color: var(--accent);
+        }
+
+        .feedback.error {
+            color: var(--danger);
+        }
+
+        .note {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        textarea, input[type="text"], select {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid rgba(31, 41, 76, 0.9);
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text);
+            padding: 6px 8px;
+            font-size: 0.92rem;
+            resize: vertical;
+        }
+
+        textarea:focus, input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: rgba(56, 189, 248, 0.85);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+        }
+
+        textarea {
+            min-height: 60px;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        /* ====== OBRÁZKY ====== */
+
+        .image-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 8px;
+            margin: 6px 0;
+        }
+
+        .img-card {
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 12px;
+            border: 1px solid rgba(31, 41, 76, 0.95);
+            padding: 6px;
+            font-size: 0.8rem;
+        }
+
+        .img-card img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 4px;
+        }
+
+        .img-card .caption {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .img-card select {
+            margin-top: 4px;
+            font-size: 0.8rem;
+        }
+
+        /* ====== FINÁLNÍ KÓD & GRATULACE ====== */
+
+        #finalSection {
+            display: none;
+        }
+
+        .final-input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 6px;
+        }
+
+        .final-input-row input[type="text"] {
+            max-width: 230px;
+        }
+
+        .final-tip {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        #finalFeedback {
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+
+        #successSection {
+            display: none;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(34, 197, 94, 0.7);
+            color: #bbf7d0;
+            background: rgba(21, 128, 61, 0.16);
+        }
+
+        .success-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.5fr);
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+
+        .success-grid ul {
+            margin-top: 6px;
+            padding-left: 18px;
+        }
+
+        .success-grid li {
+            margin-bottom: 4px;
+        }
+
+        /* ====== RESPONSIVITA ====== */
+
+        @media (max-width: 850px) {
+            .intro-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .tasks-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .tasks-nav {
+                position: static;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header h1 {
+                font-size: 1.7rem;
+            }
+
+            .status-layout {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <div class="tagline">Úniková hra • Biologie plazů</div>
+        <h1>TAJEMNÝ SVĚT PLAZŮ:<span>neuvěřitelní přeživší ✨</span></h1>
+        <p>12 úkolů • 12 písmen • 1 tajné heslo</p>
+    </header>
+
+    <!-- ====== ÚVODNÍ OBRAZOVKA ====== -->
+    <section id="intro" class="card">
+        <div class="card-inner">
+            <div class="intro-grid">
+                <div>
+                    <div class="intro-badge">
+                        <span class="icon">🦎</span>
+                        Mise: únik z laboratoře plazů
+                    </div>
+                    <h2>Vítej v laboratoři plazů!</h2>
+                    <p>
+                        Jsi mladý <span class="highlight">vědec</span> – , který zkoumá plazy. Laboratoř se uzamkla
+                        bezpečnostním systémem a odemknout ji dokážeš jen tehdy, pokud prokážeš své znalosti o
+                        <strong>ještěrkách, hadech a želvách</strong>.
+                    </p>
+                    <p class="subtitle">
+                        Tvůj úkol:
+                    </p>
+                    <ul class="intro-list">
+                        <li>splnit všech <strong>12 úkolů</strong> o anatomii a prostředí plazů,</li>
+                        <li>za každý úkol získáš jedno <strong>písmeno v náhodném pořadí</strong>,</li>
+                        <li>písmena si zapisuj – dohromady tvoří tajné slovo,</li>
+                        <li>na konci správné slovo zadáš a <strong>unikneš</strong> z laboratoře.</li>
+                    </ul>
+                    <p class="key-word">
+                        Tajné slovo: <span>????????????</span> <!-- 12 otazníků -->
+                    </p>
+                    <p class="note">
+                        Tip: Tajemný svět šupin, skoků a tichých lovců, který odhaluje, jak tito tvorové žijí a přežívají a adaptují se.
+                    </p>
+                    <button id="startBtn" class="btn btn-primary" type="button">
+                        <span class="icon">▶</span> Začít hru
+                    </button>
+                </div>
+                <div>
+                    <h3>Na co se připravit?</h3>
+                    <ul class="intro-list">
+                        <li>logické úvahy a kritické myšlení,</li>
+                        <li>čtení krátkého vědeckého textu,</li>
+                        <li>poznávačka ještěrek, hadů a želv,</li>
+                        <li>kvíz o prostředí, kde plazi žijí,</li>
+                        <li>anatomie plazů – části těla a jejich funkce.</li>
+                    </ul>
+                    <p class="subtitle">Pravidla:</p>
+                    <ul class="intro-list">
+                        <li>u některých úkolů vybíráš možnost, jinde doplňuješ text,</li>
+                        <li>správná odpověď = <strong>nové písmeno indicie</strong>,</li>
+                        <li>indicie se zobrazují nahoře v panelu postupu,</li>
+                        <li>k úkolům se můžeš vracet a opravovat je.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== STAV HRY / INIDICIE ====== -->
+    <section id="statusBar">
+        <div class="card">
+            <div class="card-inner">
+                <div class="status-layout">
+                    <div class="progress-info">
+                        <div><strong>Postup hry:</strong> <span id="progressText">0 / 12 úkolů splněno</span></div>
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="clue-strip">
+                            <span class="clue-label">Nasbírané indicie (písmena):</span>
+                            <div id="clueContainer" class="clue-container"></div>
+                        </div>
+                        <div class="clue-hint">
+                            Písmena jsou <strong>přeházená</strong>. Až jich bude 12, poskládej z nich tajné slovo.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== HLAVNÍ ČÁST S ÚKOLY ====== -->
+    <section id="tasksWrapper">
+        <div class="tasks-grid">
+            <!-- NAVIGACE ÚKOLŮ -->
+            <aside class="tasks-nav card">
+                <div class="card-inner">
+                    <h3>Přehled úkolů</h3>
+                    <p class="note">Klikni na úkol pro rychlý přesun.</p>
+                    <div class="tasks-nav-list">
+                        <!-- Tlačítka vytvořená ručně kvůli komentářům -->
+                        <button class="task-nav-btn active" data-target="task1">
+                            <span class="index">1</span> Přežití bez vody
+                        </button>
+                        <button class="task-nav-btn" data-target="task2">
+                            <span class="index">2</span> Ektotermie – vědecký text
+                        </button>
+                        <button class="task-nav-btn" data-target="task3">
+                            <span class="index">3</span> Poznávačka – ještěrky
+                        </button>
+                        <button class="task-nav-btn" data-target="task4">
+                            <span class="index">4</span> Poznávačka – hadi
+                        </button>
+                        <button class="task-nav-btn" data-target="task5">
+                            <span class="index">5</span> Poznávačka – želvy
+                        </button>
+                        <button class="task-nav-btn" data-target="task6">
+                            <span class="index">6</span> Slepýš křehký
+                        </button>
+                        <button class="task-nav-btn" data-target="task7">
+                            <span class="index">7</span> Anatomie – funkce
+                        </button>
+                        <button class="task-nav-btn" data-target="task8">
+                            <span class="index">8</span> Hadí smysly
+                        </button>
+                        <button class="task-nav-btn" data-target="task9">
+                            <span class="index">9</span> Jacobsonův orgán
+                        </button>
+                        <button class="task-nav-btn" data-target="task10">
+                            <span class="index">10</span> Obranné strategie
+                        </button>
+                        <button class="task-nav-btn" data-target="task11">
+                            <span class="index">11</span> Plaz a prostředí
+                        </button>
+                        <button class="task-nav-btn" data-target="task12">
+                            <span class="index">12</span> Doplňovačka – pojmy
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- HLAVNÍ OBSAH ÚKOLŮ -->
+            <div class="tasks-main">
+
+                <!-- ====== ÚKOL 1 ====== -->
+                <section id="task1" class="card task-card active">
+                    <div class="card-inner">
+                        <h2><span class="index">1</span> Logická úvaha – přežití bez vody</h2>
+                        <div class="task-body">
+                            <p>
+                                Který z těchto plazů dokáže přirozeně přežít nejdéle bez vody a proč?
+                            </p>
+                            <div class="task-options">
+                                <label>
+                                    <input type="radio" name="t1choice" value="A">
+                                    <span>A) Agama vousatá - pouštní ještěrka</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t1choice" value="B">
+                                    <span>B) Kajmanka supí - vodní želva</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t1choice" value="C">
+                                    <span>C) Chřestýš zelený - stromový had</span>
+                                </label>
+                            </div>
+                            <p class="subtitle">Vysvětli stručně, co mu umožňuje tak dlouho přežít:</p>
+                            <textarea id="t1text" placeholder="Napiš alespoň jednu větu (např. o šetření vodou, přizpůsobení na poušť)…"></textarea>
+                            <p class="note">
+                                Nebodujeme složitost textu, ale <strong>zkus opravdu přemýšlet</strong> a vysvětlit to vlastními slovy.
+                            </p>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask1()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback1" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 2 ====== -->
+                <section id="task2" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">2</span> Krátký vědecký text – ektotermie</h2>
+                        <div class="task-body">
+                            <p class="subtitle">Přečti si text a odpověz na otázku.</p>
+                            <p style="font-size:0.9rem; color:var(--muted); background:rgba(15,23,42,0.8); padding:8px 10px; border-radius:12px; border:1px solid rgba(31,41,76,0.9);">
+                                Plazi jsou <strong>ektotermní</strong> živočichové, což znamená, že si neumí sami vyrábět dostatek
+                                tepla v těle jako savci nebo ptáci. Jejich tělesná teplota proto závisí hlavně na teplotě okolí.
+                                Aby mohli být aktivní, musí svou teplotu <strong>regulovat chováním</strong>. Často je můžeme pozorovat,
+                                jak se ráno vyhřívají na slunci, aby se zahřáli po chladné noci. Když je naopak příliš horko,
+                                vyhledávají stín, ukrývají se pod kameny nebo v norách. Díky tomu se nepřehřejí a šetří vodu.
+                                Plazi tak kombinuji pobyt na slunci a ve stínu, aby si udrželi ideální tělesnou teplotu pro
+                                trávení potravy, pohyb i útěk před predátory. Kdyby zůstali dlouho na slunci, mohli by se
+                                přehřát a uhynout, v chladu by zase byli pomalí a neschopní lovit.
+                            </p>
+                            <p><strong>Otázka:</strong> Proč plazi tráví část dne na slunci a část ve stínu?</p>
+                            <div class="task-options">
+                                <label>
+                                    <input type="radio" name="t2choice" value="A">
+                                    <span>A) Aby se střídavě zahřívali a ochlazovali a udrželi si vhodnou tělesnou teplotu.</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t2choice" value="B">
+                                    <span>B) Aby se vyhnuli ostatním zvířatům, která nesnášejí slunce.</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t2choice" value="C">
+                                    <span>C) Protože se na slunci nudí a ve stínu odpočívají.</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask2()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback2" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 3 – POZNÁVAČKA JEŠTĚRKY ====== -->
+                <section id="task3" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">3</span> Poznávačka – ještěrky</h2>
+                        <div class="task-body">
+                            <p>
+                                Podle obrázků (nebo popisu, pokud zrovna obrázky nevidíš) určete, která ještěrka je která.
+                                V rozbalovacím menu vyber správný název.
+                            </p>
+                            <div class="image-row">
+                                <div class="img-card">
+                                    <!-- nahrajte soubor agama_vousata.jpg do stejné složky jako HTML nebo upravte cestu -->
+                                    <img src="agama_vousata.jpg" alt="Agama vousatá – ještěrka s vousy na bradě">
+                                    <div class="caption">
+                                        1) Silná ještěrka se „vousky“ pod bradou, často chovaná v teráriích.
+                                    </div>
+                                    <select id="t3img1">
+                                        <option value="">Vyber druh…</option>
+                                        <option value="agama">Agama vousatá</option>
+                                        <option value="gekon">Gekon obrovský</option>
+                                        <option value="leguan">Leguán zelený</option>
+                                    </select>
+                                </div>
+                                <div class="img-card">
+                                    <img src="gekon_obrovsky.jpg" alt="Gekon obrovský – gekon s přísavkami na prstech">
+                                    <div class="caption">
+                                        2) Noční ještěr s velkýma očima a přísavkami na prstech, leze po stěnách.
+                                    </div>
+                                    <select id="t3img2">
+                                        <option value="">Vyber druh…</option>
+                                        <option value="agama">Agama vousatá</option>
+                                        <option value="gekon">Gekon obrovský</option>
+                                        <option value="leguan">Leguán zelený</option>
+                                    </select>
+                                </div>
+                                <div class="img-card">
+                                    <img src="leguan_zeleny.jpg" alt="Leguán zelený – dlouhý ocas, hřeben na hřbetě">
+                                    <div class="caption">
+                                        3) Velký zelený ještěr s dlouhým ocasem a hřebenem na hřbetě, žije na stromech.
+                                    </div>
+                                    <select id="t3img3">
+                                        <option value="">Vyber druh…</option>
+                                        <option value="agama">Agama vousatá</option>
+                                        <option value="gekon">Gekon obrovský</option>
+                                        <option value="leguan">Leguán zelený</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask3()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback3" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 4 – POZNÁVAČKA HADI ====== -->
+                <section id="task4" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">4</span> Poznávačka – hadi a jedovatost</h2>
+                        <div class="task-body">
+                            <p>
+                                Podle znaků urči, který had je pravděpodobně <strong>jedovatý</strong>.
+                            </p>
+                            <div class="image-row">
+                                <div class="img-card">
+                                    <img src="had_jedovaty.jpg" alt="Had s trojúhelníkovitou hlavou a svislou zornicí">
+                                    <div class="caption">
+                                        A) Trojúhelníkovitá hlava, svislé zornice, často výrazný vzor.
+                                    </div>
+                                </div>
+                                <div class="img-card">
+                                    <img src="had_nejedovaty.jpg" alt="Had s kulatou zornicí – nejedovatý">
+                                    <div class="caption">
+                                        B) Had s úzkou hlavou plynule přecházející v tělo a kulatou zornicí.
+                                    </div>
+                                </div>
+                                <div class="img-card">
+                                    <img src="had_neutralni.jpg" alt="Had bez nápadných znaků">
+                                    <div class="caption">
+                                        C) Had se silným válcovitým tělem, kulatou zornicí a výraznou muskulaturou; při lovu kořist smotává a stiskem usmrcuje.
+                                    </div>
+                                </div>
+                            </div>
+                            <p><strong>Otázka:</strong> Který had je jedovatý?</p>
+                            <div class="task-options">
+                                <label>
+                                    <input type="radio" name="t4choice" value="A">
+                                    <span>A) Had A</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t4choice" value="B">
+                                    <span>B) Had B</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t4choice" value="C">
+                                    <span>C) Had C</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask4()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback4" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 5 – POZNÁVAČKA ŽELVY ====== -->
+                <section id="task5" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">5</span> Poznávačka – želvy a prostředí</h2>
+                        <div class="task-body">
+                            <p>
+                                Spoj popis s typem želvy. U každého popisu vyber správnou možnost.
+                            </p>
+                            <div class="image-row">
+                                <div class="img-card">
+                                    <img src="zelva_morska.jpg" alt="Ploutve místo končetin">
+                                    <div class="caption">
+                                        Má ploutve, protáhlý tvar těla, život v oceánu. Dokáží překonat tisíce kilometrů mezi místy hnízdění a krmení, často se vrací přesně na tu samou pláž, kde se vylíhly.
+                                    </div>
+                                </div>
+                                <div class="img-card">
+                                    <img src="zelva_vodni.jpg" alt="Plave v rybníku">
+                                    <div class="caption">
+                                        Tráví hodně času ve vodě, ale leze i na břeh. Původně z USA, dnes často zavlečená do Evropy a u nás v rybnících.
+                                    </div>
+                                </div>
+                                <div class="img-card">
+                                    <img src="zelva_suchozemska.jpg" alt="Suchozemská želva – vysoký krunýř">
+                                    <div class="caption">
+                                        Těžký, vysoký krunýř, pomalá chůze po souši. Mnohé druhy se dožívají 50–100 let, některé dokonce přes 150 let!
+                                    </div>
+                                </div>
+                            </div>
+                            <p><strong>Popisy:</strong></p>
+                            <p>1) „Má ploutve místo končetin“</p>
+                            <select id="t5a">
+                                <option value="">Vyber typ želvy…</option>
+                                <option value="morska">Kareta obrovská</option>
+                                <option value="vodni">Želva nádherná</option>
+                                <option value="suchozemska">Želva žlutohnědá</option>
+                            </select>
+                            <p>2) „Má pevné tělo a žije v rybnících“</p>
+                            <select id="t5b">
+                                <option value="">Vyber typ želvy…</option>
+                                <option value="morska">Kareta obrovská</option>
+                                <option value="vodni">Želva nádherná</option>
+                                <option value="suchozemska">Želva žlutohnědá</option>
+                            </select>
+                            <p>3) „Má vysoký klenutý krunýř a žije na souši“</p>
+                            <select id="t5c">
+                                <option value="">Vyber typ želvy…</option>
+                                <option value="morska">Kareta obrovská</option>
+                                <option value="vodni">Želva nádherná</option>
+                                <option value="suchozemska">Želva žlutohnědá</option>
+                            </select>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask5()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback5" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 6 – TIPOVAČKA PROSTŘEDÍ ====== -->
+                <section id="task6" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">6</span> Tipovačka – Slepýš křehký</h2>
+                        <div class="task-body">
+                            <p>
+                                Slepýš křehký – <strong>tajemný had</strong> mezi ještěrkami? 
+				Slepýš křehký je zvláštní plaz, který se na první pohled může podobat hadovi, ale ve skutečnosti je beznohá ještěrka. Má hadovité tělo, oči zakryté průhlednými víčky a dokáže odhodit ocas, pokud je ohrožen, aby zmátl predátora.
+
+Žije na slunných loukách, okrajích lesů, pod kameny, mezi kořeny nebo v půdě. Přezimuje skrytý v půdě, pod kameny nebo v hnízdech hlodavců, kde je chráněný před mrazem.
+
+Jeho potrava tvoří hlavně hmyz, žížaly a drobní bezobratlí, které loví aktivně během dne. Slepýš je nenápadný, tichý a mistr v ukrývání, což mu pomáhá přežít i v prostředí, kde žije mnoho predátorů.
+
+Zajímavost: Ačkoli nemá nohy, dokáže se pohybovat překvapivě rychle a díky schopnosti odhodit ocas přežívá útoky predátorů.
+                            </p>
+                            <div class="task-options">
+                                <label>
+                                    <input type="radio" name="t6choice" value="A">
+                                    <span>A) Nohy má zakrnělé a tělo je hadovité. Oči má zakryté průhlednými víčky a může odhodit ocas.</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t6choice" value="B">
+                                    <span>B) Nemá nohy a tělo je hadovité. Oči nemá - je slepý a pomalý.</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t6choice" value="C">
+                                    <span>C) Nohy má krátké a rychlé, běhá stejně rychle jako ještěrka</span>
+                                </label>
+                            </div>
+                            <p class="note">
+                            </p>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask6()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback6" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 7 – ANATOMIE FUNKCE ====== -->
+                <section id="task7" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">7</span> Anatomie – funkce částí těla</h2>
+                        <div class="task-body">
+                            <p>
+                                Přiřaď každé části těla její hlavní funkci.
+                            </p>
+                            <p>1) Ocas ještěrky →</p>
+                            <select id="t7a">
+                                <option value="">Vyber funkci…</option>
+                                <option value="ocas_rovnovaha">Pomáhá udržovat rovnováhu a může se odlomit při útoku.</option>
+                                <option value="ocas_dychani">Slouží hlavně k dýchání.</option>
+                                <option value="ocas_zrak">Zlepšuje zrak.</option>
+                            </select>
+                            <p>2) Šupiny hada →</p>
+                            <select id="t7b">
+                                <option value="">Vyber funkci…</option>
+                                <option value="supiny_ochrana">Chrání tělo a usnadňují pohyb po podkladu.</option>
+                                <option value="supiny_zvuk">Vydávají zvuk pro komunikaci.</option>
+                                <option value="supiny_traveni">Slouží k trávení potravy.</option>
+                            </select>
+                            <p>3) Krunýř želvy →</p>
+                            <select id="t7c">
+                                <option value="">Vyber funkci…</option>
+                                <option value="krunyr_ochrana">Chrání vnitřní orgány a celé tělo.</option>
+                                <option value="krunyr_lov">Slouží k lovu kořisti.</option>
+                                <option value="krunyr_zrak">Zlepšuje vidění pod vodou.</option>
+                            </select>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask7()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback7" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 8 – HADÍ SMYSLY ====== -->
+                <section id="task8" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">8</span> Hadí smysly – zvláštní schopnosti</h2>
+                        <div class="task-body">
+                            <p>
+                                Chřestýš dokáže lovit kořist i ve tmě. Je známý svým charakteristickým “chřestěním” ocasem, kterým varuje predátory a nepřátele (někdy se mu lidově říká "Hřmotník"). Který z uvedených smyslů mu v tom nejvíce pomáhá?
+                            </p>
+                            <div class="task-options">
+                                <label>
+                                    <input type="radio" name="t8choice" value="A">
+                                    <span>A) Tepelné jamky – vnímá teplo kořisti.</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t8choice" value="B">
+                                    <span>B) Barvocit – rozeznává jemné odstíny barev.</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t8choice" value="C">
+                                    <span>C) Vibrace přes plastron.</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask8()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback8" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 9 – JACOBSONŮV ORGÁN ====== -->
+                <section id="task9" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">9</span> Proč had „čichá“ jazykem?</h2>
+                        <div class="task-body">
+                            <p>
+                                Jak funguje Jacobsonův orgán a proč had nečichá nosem jako savci? Vyber tvrzení, které to
+                                nejlépe vysvětluje.
+                            </p>
+                            <div class="task-options">
+                                <label>
+                                    <input type="radio" name="t9choice" value="A">
+                                    <span>
+                                        A) Had nasává vzduch nosem do plic a tam vzniká čichový vjem podobně jako u savců.
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t9choice" value="B">
+                                    <span>
+                                        B) Had jazykem sbírá pachové částice z okolí, zasune jazyk do Jacobsonova orgánu
+                                        v patře a tam „ochutnává“ chemické signály z prostředí.
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t9choice" value="C">
+                                    <span>
+                                        C) Had vůbec necítí pachy, používá jen zrak a sluch.
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask9()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback9" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 10 – OBRANNÉ STRATEGIE ====== -->
+                <section id="task10" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">10</span> Kritické myšlení – obranné strategie</h2>
+                        <div class="task-body">
+                            <p>
+                                Která obranná strategie je pro plaza nejefektivnější v <strong>otevřené krajině</strong> (málo úkrytů,
+                                přehledný terén) a proč?
+                            </p>
+                            <div class="task-options">
+                                <label>
+                                    <input type="radio" name="t10choice" value="A">
+                                    <span>A) Změna barvy (mimikry)</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t10choice" value="B">
+                                    <span>B) Zastrašování (nafouknutí, syčení)</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="t10choice" value="C">
+                                    <span>C) Únik do úkrytu</span>
+                                </label>
+                            </div>
+                            <p class="subtitle">Stručně vysvětli svou volbu:</p>
+                            <textarea id="t10text" placeholder="Napiš vlastní úvahu (alespoň jednu smysluplnou větu)…"></textarea>
+                            <p class="note">
+                                Odpověď se hodnotí tak, že <strong>zvolíš možnost a zároveň něco smysluplného napíšeš</strong>.
+                            </p>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask10()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback10" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 11 – PLAZ A PROSTŘEDÍ ====== -->
+                <section id="task11" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">11</span> Propojení plaz – typické prostředí</h2>
+                        <div class="task-body">
+                            <p>Spoj plaza s jeho typickým stanovištěm.</p>
+                            <div class="image-row">
+                                <div class="img-card">
+                                    <img src="gekon_tokajsky.jpg" alt="Gekon tokajský">
+                                    <div class="caption">
+                                        Gekon tokajský – leze po stromech a zdech v teplých oblastech Asie. má lepkavé prsty, díky kterým se dokáže přichytit na hladké povrchy.
+                                    </div>
+                                </div>
+                                <div class="img-card">
+                                    <img src="kajmanka_supí.jpg" alt="Kajmanka supí">
+                                    <div class="caption">
+                                        Kajmanka supí – je to predátor: loví ryby, obojživelníky, menší ptáky a dokonce i jiné želvy. Má silné čelisti, které dokážou rozdrtit krunýře a kosti kořisti.
+                                    </div>
+                                </div>
+                                <div class="img-card">
+                                    <img src="kobra_indicka.jpg" alt="Kobra indická">
+                                    <div class="caption">
+                                        Kobra indická – jedovatý had, žije v Indii, Pákistánu, Srí Lance a Bangladéši, v lesích, polích i blízko lidských sídel. Při ohrožení zvedá hlavu a roztahuje krční laloky (kapuci), aby vypadala větší a zastrašila nepřítele.
+                                    </div>
+                                </div>
+                            </div>
+                            <p>1) Gekon tokajský →</p>
+                            <select id="t11a">
+                                <option value="">Vyber prostředí…</option>
+                                <option value="prales">Tropický prales</option>
+                                <option value="baziny">Bažiny</option>
+                                <option value="savana">Savana</option>
+                            </select>
+                            <p>2) Kajmanka supí →</p>
+                            <select id="t11b">
+                                <option value="">Vyber prostředí…</option>
+                                <option value="prales">Tropický prales</option>
+                                <option value="baziny">Bažiny</option>
+                                <option value="savana">Savana</option>
+                            </select>
+                            <p>3) Kobra indická →</p>
+                            <select id="t11c">
+                                <option value="">Vyber prostředí…</option>
+                                <option value="prales">Tropický prales</option>
+                                <option value="baziny">Bažiny</option>
+                                <option value="savana">Savana</option>
+                            </select>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask11()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback11" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== ÚKOL 12 – DOPLŇOVAČKA POJMY ====== -->
+                <section id="task12" class="card task-card">
+                    <div class="card-inner">
+                        <h2><span class="index">12</span> Doplňovačka – anatomické a fyziologické pojmy</h2>
+                        <div class="task-body">
+                            <p>
+                                Doplň chybějící slova.
+                            </p>
+                            <p>
+                                „Plazi jsou
+                                <select id="t12a" style="width:auto; display:inline-block;">
+                                    <option value="">vyber…</option>
+                                    <option value="ektotermni">ektotermní</option>
+                                    <option value="okolni_teploty">okolní teploty</option>
+                                    <option value="plice">plíce</option>
+                                </select>
+                                , protože regulují tělesnou teplotu podle
+                                <select id="t12b" style="width:auto; display:inline-block;">
+                                    <option value="">vyber…</option>
+                                    <option value="ektotermni">ektotermní</option>
+                                    <option value="okolni_teploty">okolní teploty</option>
+                                    <option value="plice">plíce</option>
+                                </select>
+                                a ke dýchání používají
+                                <select id="t12c" style="width:auto; display:inline-block;">
+                                    <option value="">vyber…</option>
+                                    <option value="ektotermni">ektotermní</option>
+                                    <option value="okolni_teploty">okolní teploty</option>
+                                    <option value="plice">plíce</option>
+                                </select>
+                                .“
+                            </p>
+                            <p class="note">
+                                Dávej pozor, aby se každé slovo objevilo tam, kam opravdu patří.
+                            </p>
+                        </div>
+                        <div class="task-footer">
+                            <button type="button" class="btn btn-primary" onclick="checkTask12()">
+                                Ověřit odpověď
+                            </button>
+                            <div id="feedback12" class="feedback"></div>
+                        </div>
+                    </div>
+                </section>
+
+            </div> <!-- /tasks-main -->
+        </div> <!-- /tasks-grid -->
+    </section>
+
+    <!-- ====== FINÁLNÍ KÓD ====== -->
+    <section id="finalSection" class="card">
+        <div class="card-inner">
+            <h2><span class="index">★</span> Finální zámek laboratoře</h2>
+            <p>
+                Nasbíral(a) jsi všech <strong>12 písmen</strong>. Teď je musíš správně poskládat do tajného slova a zadat ho
+                jako <strong>kód k únikovým dveřím</strong>.
+            </p>
+            <p class="final-tip">
+                Slovo má 12 písmen a označuje <strong>vědu, která se zabývá plazy</strong>. Na pořadí písmen záleží, na
+                velikosti písmen ne.
+            </p>
+            <div class="final-input-row">
+                <input id="finalCodeInput" type="text" maxlength="20" placeholder="Zadej tajné slovo (12 písmen)…">
+                <button type="button" class="btn btn-primary" onclick="checkFinalCode()">
+                    Odemknout laboratorní dveře
+                </button>
+            </div>
+            <div id="finalFeedback"></div>
+        </div>
+    </section>
+
+    <!-- ====== GRATULACE / REKAPITULACE ====== -->
+    <section id="successSection" class="card">
+        <div class="card-inner">
+            <div class="pill">
+                <span>✅</span> Úspěšný únik z laboratoře plazů
+            </div>
+            <h2>Gratulujeme, herpetologu!</h2>
+            <p>
+                Zadáním správného kódu <strong>HERPETOLOGIE</strong> jsi odemkl(a) laboratorní systém a dokázal(a), že rozumíš
+                základním principům biologie plazů.
+            </p>
+            <div class="success-grid">
+                <div>
+                    <h3>Co sis z hry měl(a) odnést?</h3>
+                    <ul>
+                        <li>Plazi jsou <strong>ektotermní</strong> – svou teplotu regulují chováním (slunce/stín).</li>
+                        <li>Ještěrky používají ocas k <strong>rovnováze a obraně</strong> (odlomení ocasu).</li>
+                        <li>Hadi mají šupiny, které <strong>chrání tělo a pomáhají při pohybu</strong>.</li>
+                        <li>Želvy mají krunýř jako <strong>pevný „štít“</strong> pro vnitřní orgány.</li>
+                        <li>Mořské, vodní a suchozemské želvy mají <strong>různou stavbu těla</strong> podle prostředí.</li>
+                        <li>Jacobsonův orgán umožňuje hadům <strong>„čichat“ jazykem</strong>.</li>
+                        <li>Plazi žijí v různých prostředích – od <strong>tropických pralesů po suché stepi</strong>.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Tip pro učitele / žáky</h3>
+                    <ul>
+                        <li>Zkus si vytvořit vlastní úkol navíc – třeba o konkrétním druhu hada nebo želvy.</li>
+                        <li>Porovnej, jak se liší prostředí plazů v různých částech světa.</li>
+                        <li>Diskutujte: které přizpůsobení plazů považujete za nejzajímavější a proč?</li>
+                    </ul>
+                    <p class="note">
+                        Hru můžete zopakovat, změnit některé otázky nebo doplnit vlastní obrázky a úkoly podle úrovně
+                        třídy.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div> <!-- /page -->
+
+<script>
+    // ==========================
+    // ZÁKLADNÍ STAV HRY
+    // ==========================
+    const TOTAL_TASKS = 12;
+
+    // Písmena indicie v přeházeném pořadí
+    // Slovo HERPETOLOGIE → zde náhodně zamíchané:
+    const TASK_LETTERS = [
+        'E', // úkol 1
+        'O', // úkol 2
+        'E', // úkol 3
+        'I', // úkol 4
+        'O', // úkol 5
+        'T', // úkol 6
+        'E', // úkol 7
+        'L', // úkol 8
+        'G', // úkol 9
+        'H', // úkol 10
+        'R', // úkol 11
+        'P'  // úkol 12
+    ];
+
+    let completedTasks = new Array(TOTAL_TASKS).fill(false);
+    let collectedLetters = [];
+
+    // ==========================
+    // POMOCNÉ FUNKCE UI
+    // ==========================
+
+    function updateProgress() {
+        const done = completedTasks.filter(v => v).length;
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        progressText.textContent = done + ' / ' + TOTAL_TASKS + ' úkolů splněno';
+        const percent = (done / TOTAL_TASKS) * 100;
+        progressFill.style.width = percent + '%';
+
+        if (done === TOTAL_TASKS) {
+            document.getElementById('finalSection').style.display = 'block';
+        }
+    }
+
+    function updateClues() {
+        const container = document.getElementById('clueContainer');
+        container.innerHTML = '';
+        collectedLetters.forEach(letter => {
+            const span = document.createElement('span');
+            span.className = 'clue-box';
+            span.textContent = letter;
+            container.appendChild(span);
+        });
+    }
+
+    function grantLetter(taskIndex, feedbackElementId) {
+        if (!completedTasks[taskIndex]) {
+            completedTasks[taskIndex] = true;
+            const letter = TASK_LETTERS[taskIndex];
+            collectedLetters.push(letter);
+            updateProgress();
+            updateClues();
+
+            const fb = document.getElementById(feedbackElementId);
+            fb.innerHTML += ' Získáváš nové písmeno indicie: <strong>' + letter + '</strong>.';
+
+            // označ úkol jako dokončený v navigaci
+            const taskId = 'task' + (taskIndex + 1);
+            const navButtons = document.querySelectorAll('.task-nav-btn');
+            navButtons.forEach(btn => {
+                if (btn.getAttribute('data-target') === taskId) {
+                    btn.classList.add('done');
+                }
+            });
+        }
+    }
+
+    function setActiveTaskCard(taskId) {
+        document.querySelectorAll('.task-card').forEach(card => {
+            card.classList.toggle('active', card.id === taskId);
+        });
+        document.querySelectorAll('.task-nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-target') === taskId);
+        });
+    }
+
+    // ==========================
+    // OVLÁDÁNÍ ÚVODU A NAVIGACE
+    // ==========================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // tlačítko start
+        document.getElementById('startBtn').addEventListener('click', () => {
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('statusBar').style.display = 'block';
+            document.getElementById('tasksWrapper').style.display = 'block';
+            updateProgress();
+            updateClues();
+            // posun na první úkol
+            document.getElementById('task1').scrollIntoView({behavior: 'smooth'});
+        });
+
+        // klik na navigační tlačítko úkolu
+        document.querySelectorAll('.task-nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                setActiveTaskCard(targetId);
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.scrollIntoView({behavior: 'smooth', block: 'start'});
+                }
+            });
+        });
+    });
+
+    // ==========================
+    // KONTROLA JEDNOTLIVÝCH ÚKOLŮ
+    // ==========================
+
+    // ÚKOL 1
+    function checkTask1() {
+        const choice = document.querySelector('input[name="t1choice"]:checked');
+        const text = document.getElementById('t1text').value.trim();
+        const fb = document.getElementById('feedback1');
+
+        if (!choice) {
+            fb.textContent = 'Vyber nejprve jednu z možností.';
+            fb.className = 'feedback error';
+            return;
+        }
+        if (text.length < 10) {
+            fb.textContent = 'Zkus napsat o něco delší vysvětlení (alespoň 1 větu).';
+            fb.className = 'feedback error';
+            return;
+        }
+        if (choice.value === 'A') {
+            fb.textContent = 'Správně! Pouštní ještěrka je přizpůsobená suchu (šetří vodu, aktivita ráno/večer…).';
+            fb.className = 'feedback ok';
+            grantLetter(0, 'feedback1');
+        } else {
+            fb.textContent = 'Zkus to ještě jednou. Zamysli se nad tím, který plaz žije v nejsušším prostředí.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 2
+    function checkTask2() {
+        const choice = document.querySelector('input[name="t2choice"]:checked');
+        const fb = document.getElementById('feedback2');
+
+        if (!choice) {
+            fb.textContent = 'Vyber jednu z možností.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (choice.value === 'A') {
+            fb.textContent = 'Výborně! Plazi kombinují slunce a stín, aby si udrželi vhodnou tělesnou teplotu.';
+            fb.className = 'feedback ok';
+            grantLetter(1, 'feedback2');
+        } else {
+            fb.textContent = 'To není ono. V textu se píše, že se plazi na slunci zahřívají a ve stínu ochlazují.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 3
+    function checkTask3() {
+        const v1 = document.getElementById('t3img1').value;
+        const v2 = document.getElementById('t3img2').value;
+        const v3 = document.getElementById('t3img3').value;
+        const fb = document.getElementById('feedback3');
+
+        if (!v1 || !v2 || !v3) {
+            fb.textContent = 'Vyplň prosím všechny tři obrázky.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (v1 === 'agama' && v2 === 'gekon' && v3 === 'leguan') {
+            fb.textContent = 'Skvěle! Správně jsi poznal(a) agamu, gekona i leguána.';
+            fb.className = 'feedback ok';
+            grantLetter(2, 'feedback3');
+        } else {
+            fb.textContent = 'Některé přiřazení nesedí. Zkus si ještě jednou prohlédnout popisy a tvary těla.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 4
+    function checkTask4() {
+        const choice = document.querySelector('input[name="t4choice"]:checked');
+        const fb = document.getElementById('feedback4');
+
+        if (!choice) {
+            fb.textContent = 'Vyber jednu z možností.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (choice.value === 'A') {
+            fb.textContent = 'Ano! Trojúhelníkovitá hlava a svislá zornice jsou typické znaky jedovatých zmijí.';
+            fb.className = 'feedback ok';
+            grantLetter(3, 'feedback4');
+        } else {
+            fb.textContent = 'Zamysli se nad tím, jaké znaky mají jedovaté zmije (hlava, zornice).';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 5
+    function checkTask5() {
+        const a = document.getElementById('t5a').value;
+        const b = document.getElementById('t5b').value;
+        const c = document.getElementById('t5c').value;
+        const fb = document.getElementById('feedback5');
+
+        if (!a || !b || !c) {
+            fb.textContent = 'Vyber typ želvy u všech tří popisů.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (a === 'morska' && b === 'vodni' && c === 'suchozemska') {
+            fb.textContent = 'Perfektní! Už víš, která želva je mořská, vodní i suchozemská.';
+            fb.className = 'feedback ok';
+            grantLetter(4, 'feedback5');
+        } else {
+            fb.textContent = 'Něco nesedí. Zkus si představit, jak taková želva vypadá a kde žije.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 6
+    function checkTask6() {
+        const choice = document.querySelector('input[name="t6choice"]:checked');
+        const fb = document.getElementById('feedback6');
+
+        if (!choice) {
+            fb.textContent = 'Vyber jednu z možností.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (choice.value === 'A') {
+            fb.textContent = 'Správně! Slepýš křehký je opravdu beznohá ještěrka. Nohy má na kostře zakrnělé.';
+            fb.className = 'feedback ok';
+            grantLetter(5, 'feedback6');
+        } else {
+            fb.textContent = 'Proč se slepýš křehký řadí mezi ještěrky a není hadem?';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 7
+    function checkTask7() {
+        const a = document.getElementById('t7a').value;
+        const b = document.getElementById('t7b').value;
+        const c = document.getElementById('t7c').value;
+        const fb = document.getElementById('feedback7');
+
+        if (!a || !b || !c) {
+            fb.textContent = 'Nezapomeň vybrat funkce pro všechny tři části těla.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (a === 'ocas_rovnovaha' && b === 'supiny_ochrana' && c === 'krunyr_ochrana') {
+            fb.textContent = 'Výborně! Chápeš, k čemu plazům slouží ocas, šupiny i krunýř.';
+            fb.className = 'feedback ok';
+            grantLetter(6, 'feedback7');
+        } else {
+            fb.textContent = 'Některá přiřazení jsou špatně. Zamysli se nad tím, jaké výhody daná část těla přináší.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 8
+    function checkTask8() {
+        const choice = document.querySelector('input[name="t8choice"]:checked');
+        const fb = document.getElementById('feedback8');
+
+        if (!choice) {
+            fb.textContent = 'Vyber jednu z možností.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (choice.value === 'A') {
+            fb.textContent = 'Správně! Tepelné jamky umožňují hadům „vidět“ teplo kořisti i ve tmě.';
+            fb.className = 'feedback ok';
+            grantLetter(7, 'feedback8');
+        } else {
+            fb.textContent = 'Zkus si vybavit, který smysl funguje i ve tmě bez světla.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 9
+    function checkTask9() {
+        const choice = document.querySelector('input[name="t9choice"]:checked');
+        const fb = document.getElementById('feedback9');
+
+        if (!choice) {
+            fb.textContent = 'Vyber jednu z možností.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (choice.value === 'B') {
+            fb.textContent = 'Výborně! Had jazykem sbírá pachové částice a předává je Jacobsonovu orgánu v patře.';
+            fb.className = 'feedback ok';
+            grantLetter(8, 'feedback9');
+        } else {
+            fb.textContent = 'To není ono. Had opravdu čichá hlavně jazykem a Jacobsonovým orgánem, ne nosem.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 10
+    function checkTask10() {
+        const choice = document.querySelector('input[name="t10choice"]:checked');
+        const text = document.getElementById('t10text').value.trim();
+        const fb = document.getElementById('feedback10');
+
+        if (!choice) {
+            fb.textContent = 'Nejdřív zvol jednu možnost.';
+            fb.className = 'feedback error';
+            return;
+        }
+        if (text.length < 10) {
+            fb.textContent = 'Zkus napsat alespoň jednu smysluplnou větu s vysvětlením.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (choice.value === 'C') {
+            fb.textContent = 'Dobrá úvaha! V otevřené krajině je často nejdůležitější co nejrychleji uniknout do bezpečí.';
+            fb.className = 'feedback ok';
+            grantLetter(9, 'feedback10');
+        } else {
+            fb.textContent = 'Zkus se zamyslet, co dává největší šanci přežít tam, kde je málo úkrytů.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 11
+    function checkTask11() {
+        const a = document.getElementById('t11a').value;
+        const b = document.getElementById('t11b').value;
+        const c = document.getElementById('t11c').value;
+        const fb = document.getElementById('feedback11');
+
+        if (!a || !b || !c) {
+            fb.textContent = 'Vyber prostředí pro všechny tři plazy.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (a === 'prales' && b === 'baziny' && c === 'savana') {
+            fb.textContent = 'Správně! Gekon žije v tropech, kajmanka v bažinách a kobra v savanách.';
+            fb.className = 'feedback ok';
+            grantLetter(10, 'feedback11');
+        } else {
+            fb.textContent = 'Ještě to není ono. Zkus si vybavit, kde je hodně stromů, kde bahno a kde travnaté pláně.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ÚKOL 12
+    function checkTask12() {
+        const a = document.getElementById('t12a').value;
+        const b = document.getElementById('t12b').value;
+        const c = document.getElementById('t12c').value;
+        const fb = document.getElementById('feedback12');
+
+        if (!a || !b || !c) {
+            fb.textContent = 'Doplň všechna tři slova.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (a === 'ektotermni' && b === 'okolni_teploty' && c === 'plice') {
+            fb.textContent = 'Super! Zopakoval(a) jsi si, že plazi jsou ektotermní a dýchají plícemi.';
+            fb.className = 'feedback ok';
+            grantLetter(11, 'feedback12');
+        } else {
+            fb.textContent = 'Některý pojem máš na špatném místě. Zkus si znovu přečíst větu nahlas.';
+            fb.className = 'feedback error';
+        }
+    }
+
+    // ==========================
+    // FINÁLNÍ KÓD
+    // ==========================
+
+    function checkFinalCode() {
+        const input = document.getElementById('finalCodeInput').value.trim().toUpperCase();
+        const fb = document.getElementById('finalFeedback');
+        const correct = 'HERPETOLOGIE';
+
+        if (!input) {
+            fb.textContent = 'Zadej nejprve tajné slovo.';
+            fb.className = 'feedback error';
+            return;
+        }
+
+        if (input === correct) {
+            fb.textContent = '✔ Kód je správně! Laboratoř je odemčená.';
+            fb.className = 'feedback ok';
+            document.getElementById('successSection').style.display = 'block';
+            document.getElementById('successSection').scrollIntoView({behavior: 'smooth'});
+        } else {
+            fb.textContent = '❌ Tento kód není správný. Zkus znovu poskládat všech 12 písmen.';
+            fb.className = 'feedback error';
+        }
+    }
+</script>
+</body>
+</html>
